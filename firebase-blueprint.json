@@ -1,0 +1,732 @@
+{
+  "entities": {
+    "DashboardPhoto": {
+      "title": "DashboardPhoto",
+      "description": "Uploaded or bundled GalaxyMail dashboard screenshot displayed in the public Dashboard showcase.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display title of the dashboard screenshot"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Overview", "Campaigns", "Deliverability", "SMTP"],
+          "description": "Console module category for filtering and labeling"
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Short caption explaining what the console screen demonstrates"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 380000,
+          "description": "Public asset path, HTTPS URL, or optimized WebP/JPEG data URI"
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Whether this screenshot is displayed as the primary Dashboard banner"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ascending display order in the showcase gallery"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the screenshot entry was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the screenshot entry was last modified"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "caption",
+        "imageUrl",
+        "isFeatured",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PricingTier": {
+      "title": "PricingTier",
+      "description": "Subscription plan displayed on the public Pricing page and managed from the Admin Console.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Plan display name"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Intended customer segment"
+        },
+        "monthlyPrice": {
+          "type": "number",
+          "description": "Monthly base price in USD"
+        },
+        "emailsPerMonth": {
+          "type": "number",
+          "description": "Included monthly email send volume"
+        },
+        "contactsLimit": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Contact storage allowance label"
+        },
+        "domainsLimit": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Verified sending domain allowance label"
+        },
+        "supportSla": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Support response SLA label"
+        },
+        "recommended": {
+          "type": "boolean",
+          "description": "Highlights the tier with Midnight Navy styling on the Pricing page"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 8 bullet highlights shown inside the pricing card"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ascending display order across the Pricing grid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "audience",
+        "monthlyPrice",
+        "emailsPerMonth",
+        "contactsLimit",
+        "domainsLimit",
+        "supportSla",
+        "recommended",
+        "highlights",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "Software module or add-on product with pricing managed from the Admin Console.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Product or add-on title"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Core Module", "Add-on", "Infrastructure"],
+          "description": "Catalog classification"
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in USD"
+        },
+        "billingUnit": {
+          "type": "string",
+          "enum": ["monthly", "one-time", "per-10k"],
+          "description": "Billing cadence or unit suffix"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 280,
+          "description": "Concise product value summary"
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 6 technical capability bullets"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlights the product card cleanly"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ascending display order"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "price",
+        "billingUnit",
+        "summary",
+        "features",
+        "featured",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteBranding": {
+      "title": "SiteBranding",
+      "description": "Website logo, container frame shape, emblem size, and brand name/tagline lockup displayed across header, admin portal, and footer.",
+      "type": "object",
+      "properties": {
+        "logoUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 380000,
+          "description": "Public asset path, HTTPS URL, or optimized SVG/WebP/PNG data URI"
+        },
+        "brandAlt": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Accessible alt text for the brand logo"
+        },
+        "logoShape": {
+          "type": "string",
+          "enum": ["rectangle", "rounded", "pill", "square", "circle"],
+          "description": "Logo frame geometry across navbar, admin portal, and footer"
+        },
+        "logoSize": {
+          "type": "string",
+          "enum": ["sm", "md", "lg"],
+          "description": "Logo emblem size token"
+        },
+        "showBrandName": {
+          "type": "boolean",
+          "description": "Whether to show brand wordmark and tagline beside the logo"
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Brand wordmark text beside the logo"
+        },
+        "brandTagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional tagline displayed beneath the brand wordmark"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when website branding was last updated"
+        }
+      },
+      "required": [
+        "logoUrl",
+        "brandAlt",
+        "logoShape",
+        "logoSize",
+        "showBrandName",
+        "brandName",
+        "brandTagline",
+        "updatedAt"
+      ]
+    },
+    "SupportSettings": {
+      "title": "SupportSettings",
+      "description": "Publicly displayed support hours, mobile helpline numbers, email IDs, and response SLA note managed by verified admins.",
+      "type": "object",
+      "properties": {
+        "supportHours": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Displayed support hours schedule"
+        },
+        "mobileNumbers": {
+          "type": "array",
+          "description": "Up to 10 mobile/phone helpline contacts ({ id, label, number })"
+        },
+        "emailIds": {
+          "type": "array",
+          "description": "1 to 10 support and sales email contacts ({ id, label, email })"
+        },
+        "responseNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional SLA or response expectation note"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when support settings were last updated"
+        }
+      },
+      "required": [
+        "supportHours",
+        "mobileNumbers",
+        "emailIds",
+        "responseNote",
+        "updatedAt"
+      ]
+    },
+    "SupportEnquiry": {
+      "title": "SupportEnquiry",
+      "description": "Visitor support or sales enquiry submitted from the public Support page and triaged by verified admins.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Human-readable ticket reference code"
+        },
+        "department": {
+          "type": "string",
+          "enum": ["support", "sales"],
+          "description": "Target team for the enquiry"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "resolved", "closed"],
+          "description": "Current workflow status"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Submitter full name"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Submitter work email address"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 28,
+          "description": "Optional submitter phone or mobile number"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Selected enquiry topic or plan"
+        },
+        "monthlyVolume": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Estimated monthly email send volume"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000,
+          "description": "Visitor enquiry message"
+        },
+        "adminNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Internal admin triage notes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was submitted"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the enquiry was last updated"
+        }
+      },
+      "required": [
+        "ticketId",
+        "department",
+        "status",
+        "fullName",
+        "email",
+        "phone",
+        "topic",
+        "monthlyVolume",
+        "message",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CareerSettings": {
+      "title": "CareerSettings",
+      "description": "Publicly displayed Careers page hero copy, team culture overview, perks list, and review timeline note managed by verified admins.",
+      "type": "object",
+      "properties": {
+        "heroEyebrow": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Uppercase eyebrow label on the Careers header band"
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Primary H1 headline on the Careers page"
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Subtitle describing open engineering roles and internships"
+        },
+        "cultureHeading": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Heading for the team culture & benefits band"
+        },
+        "cultureSummary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Overview paragraph describing how the team operates"
+        },
+        "perks": {
+          "type": "array",
+          "description": "1 to 8 perks and benefits shown on the Careers page"
+        },
+        "applicationNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Review expectation note displayed beneath the application form"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when Careers settings were last updated"
+        }
+      },
+      "required": [
+        "heroEyebrow",
+        "heroTitle",
+        "heroSubtitle",
+        "cultureHeading",
+        "cultureSummary",
+        "perks",
+        "applicationNote",
+        "updatedAt"
+      ]
+    },
+    "CareerPosting": {
+      "title": "CareerPosting",
+      "description": "Job or Internship listing displayed on the public Careers page and fully managed from the Admin Console.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Job or Internship title"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 90,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe unique role slug"
+        },
+        "opportunityType": {
+          "type": "string",
+          "enum": ["job", "internship"],
+          "description": "Whether the opening is a full-time/contract Job or an Internship"
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Team or department name"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Office city or remote eligibility region"
+        },
+        "workMode": {
+          "type": "string",
+          "enum": ["Remote", "Hybrid", "On-site"],
+          "description": "Working arrangement"
+        },
+        "employmentType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Engagement type such as Full-Time or Paid Internship"
+        },
+        "compensation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Salary range or monthly internship stipend"
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional duration (used primarily for internships)"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Concise overview of the role"
+        },
+        "responsibilities": {
+          "type": "array",
+          "description": "1 to 10 key responsibilities"
+        },
+        "requirements": {
+          "type": "array",
+          "description": "1 to 10 candidate requirements"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "paused", "closed"],
+          "description": "Visibility status of the posting"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlights priority openings at the top of the Careers ledger"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ascending display order"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "opportunityType",
+        "department",
+        "location",
+        "workMode",
+        "employmentType",
+        "compensation",
+        "duration",
+        "summary",
+        "responsibilities",
+        "requirements",
+        "status",
+        "featured",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CareerEnquiry": {
+      "title": "CareerEnquiry",
+      "description": "Candidate job application, internship application, or general career enquiry submitted on /careers and managed exclusively by verified admins.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Human-readable candidate reference code"
+        },
+        "opportunityType": {
+          "type": "string",
+          "enum": ["job", "internship", "general"],
+          "description": "Application category"
+        },
+        "postingId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Linked CareerPosting ID or empty for general enquiry"
+        },
+        "postingTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Role title or general enquiry subject"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "shortlisted", "rejected", "hired"],
+          "description": "Hiring workflow status"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Applicant email address"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 28,
+          "description": "Optional applicant mobile/phone number"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Applicant city/country"
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Optional LinkedIn, GitHub, or resume URL"
+        },
+        "experienceSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Experience level or college/degree summary"
+        },
+        "coverMessage": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000,
+          "description": "Applicant cover message or pitch"
+        },
+        "adminNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Internal hiring notes edited by verified admins"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "referenceId",
+        "opportunityType",
+        "postingId",
+        "postingTitle",
+        "status",
+        "fullName",
+        "email",
+        "phone",
+        "location",
+        "portfolioUrl",
+        "experienceSummary",
+        "coverMessage",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/dashboardPhotos/{photoId}": {
+      "schema": {
+        "$ref": "#/entities/DashboardPhoto"
+      },
+      "description": "Publicly readable dashboard screenshots curated by the admin"
+    },
+    "/pricingTiers/{tierId}": {
+      "schema": {
+        "$ref": "#/entities/PricingTier"
+      },
+      "description": "Publicly readable pricing plans managed from the Admin Console"
+    },
+    "/catalogProducts/{productId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogProduct"
+      },
+      "description": "Publicly readable software add-ons and product modules managed from the Admin Console"
+    },
+    "/siteSettings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteBranding"
+      },
+      "description": "Publicly readable singleton site settings documents ('branding', 'support', and 'careers') managed by verified admins"
+    },
+    "/supportEnquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/SupportEnquiry"
+      },
+      "description": "Visitor Support and Sales enquiries created publicly and read/managed exclusively by verified admins"
+    },
+    "/careerPostings/{postingId}": {
+      "schema": {
+        "$ref": "#/entities/CareerPosting"
+      },
+      "description": "Publicly readable job and internship postings managed by verified admins"
+    },
+    "/careerEnquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/CareerEnquiry"
+      },
+      "description": "Job, internship, and general career applications submitted publicly and read/managed exclusively by verified admins"
+    }
+  }
+}
+

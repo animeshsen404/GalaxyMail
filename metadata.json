@@ -1,0 +1,8 @@
+{
+  "name": "GalaxyMail — Mass Mailing Platform",
+  "description": "High-deliverability bulk email platform with campaign automation, live analytics dashboard, and domain authentication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

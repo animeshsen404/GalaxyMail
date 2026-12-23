@@ -1,0 +1,444 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check endpoint used at startup by testConnection()
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // Verified admin registry (read-only lookup by uid; no self-promotion)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid && request.auth.token.email_verified == true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'sharspireanimesh@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidDashboardPhoto(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'caption', 'imageUrl', 'isFeatured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'caption', 'imageUrl', 'isFeatured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category is string && data.category in ['Overview', 'Campaigns', 'Deliverability', 'SMTP']
+        && data.caption is string && data.caption.size() <= 400
+        && data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 380000
+        && data.isFeatured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPricingTier(data) {
+      return data.keys().hasAll([
+          'name', 'audience', 'monthlyPrice', 'emailsPerMonth',
+          'contactsLimit', 'domainsLimit', 'supportSla',
+          'recommended', 'highlights', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'audience', 'monthlyPrice', 'emailsPerMonth',
+          'contactsLimit', 'domainsLimit', 'supportSla',
+          'recommended', 'highlights', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.audience is string && data.audience.size() >= 2 && data.audience.size() <= 120
+        && data.monthlyPrice is number && data.monthlyPrice >= 0 && data.monthlyPrice <= 100000
+        && data.emailsPerMonth is number && data.emailsPerMonth >= 100 && data.emailsPerMonth <= 100000000
+        && data.contactsLimit is string && data.contactsLimit.size() >= 2 && data.contactsLimit.size() <= 60
+        && data.domainsLimit is string && data.domainsLimit.size() >= 2 && data.domainsLimit.size() <= 60
+        && data.supportSla is string && data.supportSla.size() >= 2 && data.supportSla.size() <= 60
+        && data.recommended is bool
+        && data.highlights is list && data.highlights.size() >= 1 && data.highlights.size() <= 8
+        && data.highlights[0] is string && data.highlights[0].size() >= 1 && data.highlights[0].size() <= 120
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'price', 'billingUnit', 'summary',
+          'features', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'price', 'billingUnit', 'summary',
+          'features', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.category is string && data.category in ['Core Module', 'Add-on', 'Infrastructure']
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && data.billingUnit is string && data.billingUnit in ['monthly', 'one-time', 'per-10k']
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 280
+        && data.features is list && data.features.size() >= 1 && data.features.size() <= 6
+        && data.features[0] is string && data.features[0].size() >= 1 && data.features[0].size() <= 120
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteBranding(data) {
+      return data.keys().hasAll([
+          'logoUrl', 'brandAlt', 'logoShape', 'logoSize',
+          'showBrandName', 'brandName', 'brandTagline', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'logoUrl', 'brandAlt', 'logoShape', 'logoSize',
+          'showBrandName', 'brandName', 'brandTagline', 'updatedAt'
+        ])
+        && data.logoUrl is string && data.logoUrl.size() >= 5 && data.logoUrl.size() <= 380000
+        && data.brandAlt is string && data.brandAlt.size() >= 2 && data.brandAlt.size() <= 100
+        && data.logoShape is string && data.logoShape in ['rectangle', 'rounded', 'pill', 'square', 'circle']
+        && data.logoSize is string && data.logoSize in ['sm', 'md', 'lg']
+        && data.showBrandName is bool
+        && data.brandName is string && data.brandName.size() <= 40
+        && (!data.showBrandName || data.brandName.size() >= 1)
+        && data.brandTagline is string && data.brandTagline.size() <= 60
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportSettings(data) {
+      return data.keys().hasAll([
+          'supportHours', 'mobileNumbers', 'emailIds', 'responseNote', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'supportHours', 'mobileNumbers', 'emailIds', 'responseNote', 'updatedAt'
+        ])
+        && data.supportHours is string && data.supportHours.size() >= 3 && data.supportHours.size() <= 120
+        && data.responseNote is string && data.responseNote.size() <= 200
+        && data.emailIds is list && data.emailIds.size() >= 1 && data.emailIds.size() <= 10
+        && data.emailIds[0] is map
+        && data.emailIds[0].keys().hasAll(['id', 'label', 'email'])
+        && data.emailIds[0].keys().hasOnly(['id', 'label', 'email'])
+        && data.emailIds[0].id is string && data.emailIds[0].id.size() >= 1 && data.emailIds[0].id.size() <= 64
+        && data.emailIds[0].label is string && data.emailIds[0].label.size() >= 1 && data.emailIds[0].label.size() <= 40
+        && data.emailIds[0].email is string && data.emailIds[0].email.size() >= 5 && data.emailIds[0].email.size() <= 120
+        && data.mobileNumbers is list && data.mobileNumbers.size() <= 10
+        && (
+          data.mobileNumbers.size() == 0
+          || (
+            data.mobileNumbers[0] is map
+            && data.mobileNumbers[0].keys().hasAll(['id', 'label', 'number'])
+            && data.mobileNumbers[0].keys().hasOnly(['id', 'label', 'number'])
+            && data.mobileNumbers[0].id is string && data.mobileNumbers[0].id.size() >= 1 && data.mobileNumbers[0].id.size() <= 64
+            && data.mobileNumbers[0].label is string && data.mobileNumbers[0].label.size() >= 1 && data.mobileNumbers[0].label.size() <= 40
+            && data.mobileNumbers[0].number is string && data.mobileNumbers[0].number.size() >= 6 && data.mobileNumbers[0].number.size() <= 28
+          )
+        )
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportEnquiry(data) {
+      return data.keys().hasAll([
+          'ticketId', 'department', 'status', 'fullName', 'email',
+          'phone', 'topic', 'monthlyVolume', 'message', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketId', 'department', 'status', 'fullName', 'email',
+          'phone', 'topic', 'monthlyVolume', 'message', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ticketId is string && data.ticketId.size() >= 4 && data.ticketId.size() <= 32
+        && data.ticketId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.department is string && data.department in ['support', 'sales']
+        && data.status is string && data.status in ['new', 'in_progress', 'resolved', 'closed']
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.phone is string && (data.phone.size() == 0 || (data.phone.size() >= 6 && data.phone.size() <= 28))
+        && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 120
+        && data.monthlyVolume is string && data.monthlyVolume.size() >= 2 && data.monthlyVolume.size() <= 80
+        && data.message is string && data.message.size() >= 15 && data.message.size() <= 2000
+        && data.adminNotes is string && data.adminNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerSettings(data) {
+      return data.keys().hasAll([
+          'heroEyebrow', 'heroTitle', 'heroSubtitle',
+          'cultureHeading', 'cultureSummary', 'perks',
+          'applicationNote', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroEyebrow', 'heroTitle', 'heroSubtitle',
+          'cultureHeading', 'cultureSummary', 'perks',
+          'applicationNote', 'updatedAt'
+        ])
+        && data.heroEyebrow is string && data.heroEyebrow.size() >= 2 && data.heroEyebrow.size() <= 80
+        && data.heroTitle is string && data.heroTitle.size() >= 3 && data.heroTitle.size() <= 140
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 10 && data.heroSubtitle.size() <= 400
+        && data.cultureHeading is string && data.cultureHeading.size() >= 2 && data.cultureHeading.size() <= 120
+        && data.cultureSummary is string && data.cultureSummary.size() >= 10 && data.cultureSummary.size() <= 600
+        && data.perks is list && data.perks.size() >= 1 && data.perks.size() <= 8
+        && data.perks[0] is string && data.perks[0].size() >= 1 && data.perks[0].size() <= 160
+        && data.applicationNote is string && data.applicationNote.size() <= 240
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerPosting(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'opportunityType', 'department', 'location',
+          'workMode', 'employmentType', 'compensation', 'duration',
+          'summary', 'responsibilities', 'requirements',
+          'status', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'opportunityType', 'department', 'location',
+          'workMode', 'employmentType', 'compensation', 'duration',
+          'summary', 'responsibilities', 'requirements',
+          'status', 'featured', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 90
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.opportunityType is string && data.opportunityType in ['job', 'internship']
+        && data.department is string && data.department.size() >= 2 && data.department.size() <= 60
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 80
+        && data.workMode is string && data.workMode in ['Remote', 'Hybrid', 'On-site']
+        && data.employmentType is string && data.employmentType.size() >= 2 && data.employmentType.size() <= 50
+        && data.compensation is string && data.compensation.size() >= 2 && data.compensation.size() <= 80
+        && data.duration is string && data.duration.size() <= 60
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
+        && data.responsibilities is list && data.responsibilities.size() >= 1 && data.responsibilities.size() <= 10
+        && data.responsibilities[0] is string && data.responsibilities[0].size() >= 1 && data.responsibilities[0].size() <= 220
+        && data.requirements is list && data.requirements.size() >= 1 && data.requirements.size() <= 10
+        && data.requirements[0] is string && data.requirements[0].size() >= 1 && data.requirements[0].size() <= 220
+        && data.status is string && data.status in ['open', 'paused', 'closed']
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerEnquiry(data) {
+      return data.keys().hasAll([
+          'referenceId', 'opportunityType', 'postingId', 'postingTitle',
+          'status', 'fullName', 'email', 'phone', 'location',
+          'portfolioUrl', 'experienceSummary', 'coverMessage',
+          'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'opportunityType', 'postingId', 'postingTitle',
+          'status', 'fullName', 'email', 'phone', 'location',
+          'portfolioUrl', 'experienceSummary', 'coverMessage',
+          'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceId is string && data.referenceId.size() >= 4 && data.referenceId.size() <= 32
+        && data.referenceId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.opportunityType is string && data.opportunityType in ['job', 'internship', 'general']
+        && data.postingId is string && data.postingId.size() <= 128
+        && data.postingTitle is string && data.postingTitle.size() >= 2 && data.postingTitle.size() <= 120
+        && data.status is string && data.status in ['new', 'reviewing', 'shortlisted', 'rejected', 'hired']
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.phone is string && (data.phone.size() == 0 || (data.phone.size() >= 6 && data.phone.size() <= 28))
+        && data.location is string && data.location.size() <= 80
+        && data.portfolioUrl is string && data.portfolioUrl.size() <= 300
+        && data.experienceSummary is string && data.experienceSummary.size() >= 2 && data.experienceSummary.size() <= 120
+        && data.coverMessage is string && data.coverMessage.size() >= 15 && data.coverMessage.size() <= 2000
+        && data.adminNotes is string && data.adminNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Storefront Dashboard Screenshots
+    match /dashboardPhotos/{photoId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidDashboardPhoto(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(photoId)
+        && isValidDashboardPhoto(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'caption', 'imageUrl', 'isFeatured', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(photoId);
+    }
+
+    // Storefront Pricing Tiers
+    match /pricingTiers/{tierId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(tierId)
+        && isValidPricingTier(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(tierId)
+        && isValidPricingTier(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'audience', 'monthlyPrice', 'emailsPerMonth',
+          'contactsLimit', 'domainsLimit', 'supportSla',
+          'recommended', 'highlights', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(tierId);
+    }
+
+    // Storefront Product Catalog & Add-Ons
+    match /catalogProducts/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidCatalogProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidCatalogProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'price', 'billingUnit', 'summary',
+          'features', 'featured', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Public Site Settings singletons ('branding', 'support', and 'careers')
+    match /siteSettings/{settingId} {
+      allow get: if settingId in ['branding', 'support', 'careers'];
+      allow list: if false;
+      allow create: if isAdmin()
+        && (
+          (settingId == 'branding' && isValidSiteBranding(incoming()))
+          || (settingId == 'support' && isValidSupportSettings(incoming()))
+          || (settingId == 'careers' && isValidCareerSettings(incoming()))
+        )
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && incoming().updatedAt == request.time
+        && (
+          (
+            settingId == 'branding'
+            && isValidSiteBranding(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'logoUrl', 'brandAlt', 'logoShape', 'logoSize',
+              'showBrandName', 'brandName', 'brandTagline', 'updatedAt'
+            ])
+          )
+          || (
+            settingId == 'support'
+            && isValidSupportSettings(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'supportHours', 'mobileNumbers', 'emailIds', 'responseNote', 'updatedAt'
+            ])
+          )
+          || (
+            settingId == 'careers'
+            && isValidCareerSettings(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'heroEyebrow', 'heroTitle', 'heroSubtitle',
+              'cultureHeading', 'cultureSummary', 'perks',
+              'applicationNote', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // Support & Sales Enquiries (publicly submittable, strictly admin-only read/triage)
+    match /supportEnquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidSupportEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidSupportEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'department', 'adminNotes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Storefront Job & Internship Postings
+    match /careerPostings/{postingId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(postingId)
+        && isValidCareerPosting(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(postingId)
+        && isValidCareerPosting(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'opportunityType', 'department', 'location',
+          'workMode', 'employmentType', 'compensation', 'duration',
+          'summary', 'responsibilities', 'requirements',
+          'status', 'featured', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(postingId);
+    }
+
+    // Career Applications & Internship Enquiries (publicly submittable, strictly admin-only read/triage)
+    match /careerEnquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidCareerEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidCareerEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'opportunityType', 'adminNotes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+  }
+}
